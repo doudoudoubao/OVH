@@ -12,14 +12,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ---- 1. 前端依赖（单独一层，package.json 没变就不会重装）----
-FROM --platform=$BUILDPLATFORM node:24-alpine AS webdeps
+FROM --platform=$BUILDPLATFORM node:26-alpine AS webdeps
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json* ./
 # 有 lock 就用 npm ci（可复现），没有就退回 install
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # ---- 2. 构建前端 ----
-FROM --platform=$BUILDPLATFORM node:24-alpine AS webbuild
+FROM --platform=$BUILDPLATFORM node:26-alpine AS webbuild
 WORKDIR /app/web
 COPY --from=webdeps /app/web/node_modules ./node_modules
 COPY web/ ./
