@@ -12,14 +12,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ---- 1. 前端依赖（单独一层，package.json 没变就不会重装）----
-FROM --platform=$BUILDPLATFORM node:22-alpine AS webdeps
+FROM --platform=$BUILDPLATFORM node:24-alpine AS webdeps
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json* ./
 # 有 lock 就用 npm ci（可复现），没有就退回 install
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # ---- 2. 构建前端 ----
-FROM --platform=$BUILDPLATFORM node:22-alpine AS webbuild
+FROM --platform=$BUILDPLATFORM node:24-alpine AS webbuild
 WORKDIR /app/web
 COPY --from=webdeps /app/web/node_modules ./node_modules
 COPY web/ ./
@@ -27,7 +27,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- 3. 构建后端 ----
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS gobuild
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS gobuild
 WORKDIR /app/server
 # 依赖单独一层：go.mod/go.sum 没变就命中缓存
 COPY server/go.mod server/go.sum ./
@@ -49,7 +49,7 @@ RUN VERSION="$(cat /app/VERSION)" && \
       -o /out/ovh-server .
 
 # ---- 4. 运行时 ----
-FROM alpine:3.20
+FROM alpine:3.24
 
 # ca-certificates：要访问 OVH / Telegram / GitHub 的 HTTPS
 # tzdata：日志和「检测时间」用的是本地时区，没有它容器里全是 UTC
