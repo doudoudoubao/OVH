@@ -40,10 +40,10 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          go-version-file: server/go.mod
+          go-version: '1.27.x'
           cache-dependency-path: server/go.sum
 
       - name: gofmt 检查
@@ -85,13 +85,14 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
 
       # 仓库里一直写着 `"lint": "eslint ."`,也一直有 7 处
       # `// eslint-disable-next-line react-hooks/exhaustive-deps` ——
@@ -136,10 +137,10 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          go-version-file: server/go.mod
+          go-version: '1.27.x'
           cache-dependency-path: server/go.sum
       - name: 联网契约测试
         run: go test -run 'Live' -v ./internal/catalog/
