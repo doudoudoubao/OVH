@@ -49,7 +49,7 @@ RUN VERSION="$(cat /app/VERSION)" && \
       -o /out/ovh-server .
 
 # ---- 4. 运行时 ----
-FROM alpine:3.24
+FROM alpine:3.25
 
 # ca-certificates：要访问 OVH / Telegram / GitHub 的 HTTPS
 # tzdata：日志和「检测时间」用的是本地时区，没有它容器里全是 UTC
